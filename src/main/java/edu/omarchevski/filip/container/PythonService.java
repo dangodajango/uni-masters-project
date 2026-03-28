@@ -6,10 +6,12 @@ import com.github.dockerjava.api.command.CreateContainerResponse;
 import com.github.dockerjava.api.model.Bind;
 import com.github.dockerjava.api.model.Frame;
 import com.github.dockerjava.api.model.Volume;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 @Service
+@Slf4j
 public class PythonService extends ContainerService {
 
     private static final String PATH_TO_PYTHON_EXECUTABLE_IN_CONTAINER = "/app/script.py";
@@ -36,7 +38,8 @@ public class PythonService extends ContainerService {
             // TODO process logs
             extractResults(containerId);
         } catch (InterruptedException interruptedException) {
-            throw new IllegalStateException(); // TODO
+            // TODO add log once the run can be associated with an ID
+            throw new IllegalStateException(interruptedException);
         }
     }
 
@@ -45,7 +48,7 @@ public class PythonService extends ContainerService {
      * @return todo
      */
     private String executeContainer(String pathToUpdatedTemplate) throws InterruptedException {
-        CreateContainerResponse createContainerResponse = dockerClient.createContainerCmd("python:3.11-slim")
+        CreateContainerResponse createContainerResponse = dockerClient.createContainerCmd(pythonBaseImage)
                 .withBinds(new Bind(pathToUpdatedTemplate, new Volume(PATH_TO_PYTHON_EXECUTABLE_IN_CONTAINER)))
                 .withCmd("python3", PATH_TO_PYTHON_EXECUTABLE_IN_CONTAINER)
                 .exec();

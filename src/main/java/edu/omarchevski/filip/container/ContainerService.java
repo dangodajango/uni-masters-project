@@ -23,25 +23,23 @@ public abstract class ContainerService {
     public abstract void run(String code);
 
     /**
-     * TODO image + tag format
-     *
+     * @param image string in the form {@code <image-name>[:<tag>]}
      */
-    protected void pullImage(String image) {
-        try {
-            List<Image> images = dockerClient.listImagesCmd()
-                    .withReferenceFilter(image)
-                    .exec();
-            if (images.isEmpty()) {
-                boolean imagePullStatus = dockerClient.pullImageCmd(image)
-                        .start()
-                        .awaitCompletion(imagePullTimeoutSeconds, TimeUnit.SECONDS);
-                if (!imagePullStatus) {
-                    throw new IllegalStateException("Failed to pull image %s".formatted(image));
-                }
+    protected void pullImage(String image) throws InterruptedException {
+        log.info("Checking if the image {} exists locally", image);
+        List<Image> images = dockerClient.listImagesCmd()
+                .withReferenceFilter(image)
+                .exec();
+        if (images.isEmpty()) {
+            log.info("The image {} doesn't exist locally. Will try to pull it from the registry", image);
+            boolean imagePullStatus = dockerClient.pullImageCmd(image)
+                    .start()
+                    .awaitCompletion(imagePullTimeoutSeconds, TimeUnit.SECONDS);
+            if (!imagePullStatus) {
+                log.error("The image {} was not pulled successfully", image);
+                throw new IllegalStateException("Failed to pull image %s".formatted(image));
             }
-        } catch (InterruptedException exception) {
-            log.error("Interrupted exception occurred while pulling image {}", image, exception);
-            throw new IllegalStateException(exception);
         }
+        log.info("The image {} exists locally, skipping the pull stage", image);
     }
 }
