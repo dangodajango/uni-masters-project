@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: uni-masters-project
+
+docker:
+  host: npipe:////./pipe/docker_engine
+  image:
+    pull-timeout-seconds: 30
+    python:
+      base: python:3.13-slim
+      template: C:\Users\filip\Downloads\uni-masters-project\uni-masters-project\src\main\resources\template.py
